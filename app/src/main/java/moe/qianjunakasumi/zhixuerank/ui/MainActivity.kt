@@ -7,14 +7,13 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import moe.qianjunakasumi.zhixuerank.data.SubjectRank
 import moe.qianjunakasumi.zhixuerank.data.ZhixueClient
+import moe.qianjunakasumi.zhixuerank.data.ZhixueClient.SubjectRank
 
 class MainActivity : AppCompatActivity() {
 
