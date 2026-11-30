@@ -18,9 +18,23 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          set -e
+          SDK_ROOT="$HOME/android-sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          cd "$SDK_ROOT/cmdline-tools"
+          curl -sSL -o tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q tools.zip
+          mv cmdline-tools latest || true
+          export ANDROID_HOME="$SDK_ROOT"
+          export PATH="$PATH:$SDK_ROOT/cmdline-tools/latest/bin"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          echo "$SDK_ROOT/platform-tools" >> $GITHUB_PATH
 
-      - name: Generate debug-run keystore
+      - name: Generate keystore
         run: |
           keytool -genkeypair -v \
             -keystore "$RUNNER_TEMP/ci.keystore" \
@@ -33,26 +47,26 @@ jobs:
           echo "KEY_ALIAS=zhixuerank" >> $GITHUB_ENV
           echo "KEY_PASSWORD=zhixue123" >> $GITHUB_ENV
 
+      - name: Compute Gradle cache key
+        run: echo "GRADLE_CACHE_KEY=gradle-$(date +%Y%m%d)" >> $GITHUB_ENV
+
       - name: Gradle cache
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
+          key: ${{ runner.os }}-${{ env.GRADLE_CACHE_KEY }}
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build release APK
-        run: |
-          cd android
-          gradle wrapper --gradle-version 8.9 || true
-          ./gradlew assembleRelease --stacktrace
+        run: gradle assembleRelease --stacktrace --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ZhiXueRank-apk
-          path: android/app/build/outputs/apk/release/*.apk
+          path: app/build/outputs/apk/release/*.apk
           retention-days: 30
