@@ -8,8 +8,6 @@ import java.io.BufferedInputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import javax.crypto.Mac
-import javax.crypto.spec.SecretKeySpec
 import java.security.MessageDigest
 
 /**
